@@ -1,34 +1,42 @@
+
 name: Deploy Vite site to GitHub Pages
 
 on:
   push:
     branches:
-      - main  # run when pushing to main
+      - main
+
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout your repo
-      - uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      # 2. Set up Node.js
-      - uses: actions/setup-node@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '22' # use your Node.js version
+          node-version: '22'
+          cache: npm
 
-      # 3. Install dependencies
-      - run: npm install
+      - name: Install dependencies
+        run: npm ci
 
-      # 4. Build the project
-      - run: npm run build
-      
+      - name: Build Website
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
       - name: Fix SPA routing
         run: cp dist/index.html dist/404.html
 
-      # 5. Deploy to GitHub Pages
-      - uses: peaceiris/actions-gh-pages@v3
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
